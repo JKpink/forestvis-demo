@@ -30,6 +30,7 @@
 
 - 地点：Lower Teakettle (TEAK), Sierra Nevada, California；2023 年 7 月飞行。
 - 范围与规模：以 TEAK 塔为中心的 300 × 300 m 区域（分 West / Centre / East 三个 100 m 宽区域），另含 3 × 3 km 的周边背景森林；主区域 1.96M 点、3456 棵树（由 SegmentAnyTree 分割）。
+- 说明：界面上的 `Active points` 是 minimap 上当前可见的树质心计数（本数据为 3456 棵树），不是 3D 点云的点数（约 1.96M 点）。
 - NEON 离散回波 LiDAR 点云：`DP1.30003.001`，RELEASE-2026，<https://doi.org/10.48443/5ts2-rc92>
 - NEON 高分辨率正交相机影像镶嵌：`DP3.30010.001`，RELEASE-2026，<https://doi.org/10.48443/8vq2-s021>
 - NEON 光谱仪正射地表双向反射率镶嵌：`DP3.30006.002`，provisional
@@ -38,7 +39,7 @@
 ## 已知限制与现场注意事项
 
 - **首屏加载较慢**：数据量较大，课程部署实测首屏加载约 15–47 秒（headless SwiftShader 环境，受网络/缓存/设备影响）。现场演示前务必先打开并预热一次，让浏览器缓存生效，避免现场长时间等待。
-- **Height → NDVI 状态 bug**：颜色模式从 Height 切换到 NDVI 后，可能出现 `Active points: 0/3456` 的显示状态。可拨动一次 Filter 开关恢复；现场操作卡应避开该路径。这是上游行为，本部署未修改业务代码。
+- **颜色模式切换后的 Active points 状态 bug**：切换颜色模式（如 NDVI→Height/AvgGNDVI 或切回 NDVI）后可能出现 `Active points: 0/3456`；拨动一次 Filter 开关可恢复；现场演示保持默认 NDVI 着色。这是上游行为，本部署未修改业务代码。
 - **OSM 底图依赖外部网络**：底图瓦片依赖 `tile.openstreetmap.org` 等外部域名；断网或受限网络下底图不可用。点云、GeoTIFF 等演示数据与站点同源（`./data/...`），不依赖该外部瓦片。
 - **headless / 软件渲染慢**：无 GPU 的 headless Chrome 或软件 WebGL 环境渲染显著慢于正常桌面 GPU，相关耗时和截图只用于功能 QA，不代表有 GPU 的现场演示性能。
 - **本地预览需要 HTTP Range 支持**：COPC 点云通过 HTTP Range 分块读取，本地静态服务器必须支持 `Accept-Ranges: bytes` 与 `206 Partial Content`。`python -m http.server` 不支持 Range，直接使用会导致点云加载异常；请使用上游 `npm run dev`（Vite dev server 已设置 `Accept-Ranges: bytes`）、`npm run preview`、GitHub Pages，或支持 Range 的静态服务器。
